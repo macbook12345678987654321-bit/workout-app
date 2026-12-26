@@ -131,7 +131,7 @@ export function plan(w, ctx) {
 const teil = (e, i, soll) => ({ uebung: e.u, i, soll, seite: e.seite ?? (uebung(e.u).einseitig ? 'beide' : null) });
 
 export const vorlauf = (minuten = 0) => [
-  ...(minuten > 0 ? AUFWAERMEN.map(([name, text]) => ({ typ: 'aufwaermen', name, text, dauer: (minuten * 60) / AUFWAERMEN.length })) : []),
+  ...(minuten > 0 ? AUFWAERMEN.map(([name, text, bild]) => ({ typ: 'aufwaermen', name, text, bild, dauer: (minuten * 60) / AUFWAERMEN.length })) : []),
   { typ: 'bereit', dauer: 10 },
 ];
 

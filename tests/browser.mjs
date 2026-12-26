@@ -6,6 +6,8 @@ import { cpus } from 'node:os';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { server } from './server.mjs';
 import { WORKOUTS } from '../js/daten/workouts.js';
+import { UEBUNGEN } from '../js/daten/uebungen.js';
+import { FIGUREN } from '../js/daten/figuren.js';
 const { chromium } = createRequire('/')('playwright');
 const BILDER = process.env.BILDER ?? new URL('./bilder', import.meta.url).pathname; mkdirSync(BILDER, { recursive: true });
 const nurName = process.argv[2];
@@ -23,7 +25,7 @@ async function neu({ groesse = IPHONE, dunkel = false, uhr = true, eingerichtet 
   p.on('pageerror', (e) => fehler.push(`Seite: ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error') fehler.push(`Konsole: ${m.text()}`); });
   if (uhr) await p.clock.install({ time: new Date('2026-12-28T18:00:00+01:00') });
   await p.goto(url);
-  if (eingerichtet) { await p.getByRole('button', { name: 'Los geht’s' }).tap(); await p.getByRole('heading', { name: 'Dein Standard' }).waitFor(); }
+  if (eingerichtet) { await p.getByRole('button', { name: 'Los geht’s' }).tap(); await p.getByRole('heading', { name: 'Mein Standard' }).waitFor(); }
   return { k, p };
 }
 const tap = (p, a, x) => p.locator(`[data-a="${a}"]${x === undefined ? '' : `[data-x="${x}"]`}`).first().tap();
@@ -81,18 +83,48 @@ for (const [wie, opt] of [['hell', {}], ['dunkel', { dunkel: true }], ['klein', 
     await layout(p, 'Willkommen'); await bild(p, `${wie}-01-willkommen`, true);
     await tap(p, 'frage-aus', 'klimmzug'); await tap(p, 'frage-an', 'klimmzug'); await p.locator('[data-a=frage][data-x=klimmzug][data-um="1"]').tap(); await tap(p, 'eingerichtet');
     await layout(p, 'Start'); await bild(p, `${wie}-02-start`, true);
-    for (const z of [10, 20, 30]) { await tap(p, 'f-zeit', z); for (const g of ['stange', 'kettlebell', 'beides']) { await tap(p, 'f-geraet', g); assert.ok(await p.locator('section:last-of-type .karte').count() > 0, `${z}/${g}`); } }
-    for (const a of ['max', 'saetze', 'emom', 'zirkel', 'amrap', 'leiter', 'alle']) { await tap(p, 'f-art', a); await layout(p, `Filter ${a}`); }
+    for (const z of [10, 20, 30]) { await tap(p, 'f-zeit', z); for (const g of ['stange', 'kettlebell', 'beides']) { await tap(p, 'f-geraet', g); assert.ok(await p.locator('section:last-of-type .treffer .karte').count() > 0, `${z}/${g}`); } }
+    await tap(p, 'f-zeit', 20); assert.equal(await p.locator('.treffer .karte').count(), 3); await tap(p, 'f-alle'); assert.ok(await p.locator('.treffer .karte').count() > 3); await layout(p, 'Alle Treffer');
     await tap(p, 'seite', 'workouts');
     for (const g of ['ganz', 'cali', 'kb', 'fest', 'eigen']) { await tap(p, 'w-gruppe', g); await layout(p, `Workouts ${g}`); await bild(p, `${wie}-03-workouts-${g}`, true); }
     for (const w of WORKOUTS) { await tap(p, 'w-gruppe', w.gruppe); await tap(p, 'vorbereiten', w.id); await layout(p, w.id); if (['standard', 'klassik', 'emom12'].includes(w.id)) await bild(p, `${wie}-04-vor-${w.id}`, true); await tap(p, 'seite', 'workouts'); }
-    await tap(p, 'seite', 'verlauf'); await layout(p, 'Verlauf leer'); await tap(p, 'v-teil', 'fortschritt'); await layout(p, 'Fortschritt leer');
+    await tap(p, 'seite', 'verlauf'); await layout(p, 'Verlauf leer'); await p.locator('.leer .film[data-bild]').waitFor(); await bild(p, `${wie}-07-verlauf-leer`); await tap(p, 'v-teil', 'fortschritt'); await layout(p, 'Fortschritt leer');
     await tap(p, 'seite', 'mehr'); await layout(p, 'Mehr'); await bild(p, `${wie}-05-mehr`, true);
     for (const x of ['knie', 'stangeHoch', 'technik', 'tonVorrang', 'tonErsatz', 'ansage']) { const l = p.locator(`[data-a=schalter][data-x=${x}]`), v = await l.getAttribute('aria-checked'); await l.tap(); assert.notEqual(await l.getAttribute('aria-checked'), v); await l.tap(); }
-    for (const id of await p.locator('[data-a=technik]').evaluateAll((l) => l.map((e) => e.dataset.x))) { await tap(p, 'technik', id); assert.ok(await p.locator('.blatt svg.grafik').count(), id); await layout(p, id); if (id === 'klimmzug') await bild(p, `${wie}-06-technik`); await p.locator('.blatt [data-a=blatt-zu]').tap(); }
+    await tap(p, 'uebungen'); await layout(p, 'Übungen'); await p.waitForFunction(() => [...document.images].slice(0, 6).every((i) => i.complete && i.naturalWidth)); await bild(p, `${wie}-08-uebungen`, true);
+    for (const m of ['ziehen', 'druecken', 'alle']) { if (!(await p.locator(`[data-a=f-muster][data-x=${m}]`).count())) continue; await tap(p, 'f-muster', m); await layout(p, `Übungen ${m}`); }
+    const ids = await p.locator('[data-a=technik]').evaluateAll((l) => l.map((e) => e.dataset.x)); assert.equal(ids.length, UEBUNGEN.length);
+    for (const id of ids) { await tap(p, 'technik', id); await p.locator(`.blatt .film[data-film=${id}][data-bild]`).waitFor(); assert.ok(await p.locator('.blatt .muskeln').count(), id); await layout(p, id); if (id === 'klimmzug') await bild(p, `${wie}-06-technik`); await p.locator('.blatt [data-a=blatt-zu]').tap(); }
     await k.close();
   });
 }
+
+test('Leiste unten bleibt auf jeder Seite an ihrem Platz', async () => {
+  const { k, p } = await neu(), c = await k.newCDPSession(p);
+  // Wie als App auf dem iPhone: mit Kamera-Insel oben und Balken unten. Den App-Modus kennt Chrome im Test nicht, deshalb gilt die Regel dafür hier immer.
+  await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } });
+  await p.route('**/app.css', async (r) => { const a = await r.fetch(), css = await a.text(); assert.ok(css.includes('@media (display-mode: standalone)')); await r.fulfill({ response: a, body: css.replace('@media (display-mode: standalone)', '@media all') }); });
+  await p.reload(); await p.locator('nav').waitFor();
+  const miss = () => p.evaluate(() => { const r = document.querySelector('nav').getBoundingClientRect(); return { nav: [r.top, r.bottom, r.height], seite: document.documentElement.getBoundingClientRect().height}; });
+  const erst = await miss();
+  for (const [a, x] of [['seite', 'workouts'], ['w-gruppe', 'eigen'], ['w-gruppe', 'uebungen'], ['seite', 'verlauf'], ['v-teil', 'fortschritt'], ['seite', 'mehr'], ['seite', 'verlauf'], ['seite', 'start']]) {
+    await tap(p, a, x); await p.evaluate(() => scrollTo(0, 99999)); const m = await miss(); assert.deepEqual(m.nav, erst.nav, `${a} ${x}`); assert.equal(m.nav[1], IPHONE.height); assert.ok(m.seite >= IPHONE.height, `${x}: Seite nur ${m.seite} hoch`);
+  }
+  await tap(p, 'seite', 'verlauf'); await bild(p, 'iphone-60-leiste-verlauf'); await starten(p, 'klassik'); assert.ok(await p.evaluate(() => document.documentElement.getBoundingClientRect().height >= innerHeight), 'Training zu kurz'); await k.close();
+});
+
+test('Figuren bewegen sich, jede Figur ist vollständig', async () => {
+  const { k, p } = await neu({ uhr: false });
+  const dichte = await p.evaluate(async (ids) => { const aus = {}; // Jedes der 20 Bilder jeder Figur muss etwas zeigen, und das erste muss sich von anderen unterscheiden.
+    for (const id of ids) { const b = new Image(); b.src = `bilder/${id}.webp`; await b.decode(); const c = new OffscreenCanvas(b.naturalWidth / 8, b.naturalHeight / 8), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0, c.width, c.height);
+      const f = Array.from({ length: 20 }, (_, n) => x.getImageData((n % 4) * 70, Math.floor(n / 4) * 52.5, 70, 52).data), voll = f.map((d) => d.filter((v, i) => i % 4 === 3 && v > 200).length);
+      aus[id] = { groesse: [b.naturalWidth, b.naturalHeight], voll: Math.min(...voll), anders: Math.max(...f.map((d) => d.reduce((s, v, i) => s + (Math.abs(v - f[0][i]) > 40 ? 1 : 0), 0))) }; } return aus; }, Object.keys(FIGUREN));
+  for (const [id, d] of Object.entries(dichte)) { assert.deepEqual(d.groesse, [2240, 2100], id); assert.ok(d.voll > 80, `${id}: leeres Bild`); assert.ok(d.anders > 15, `${id}: bewegt sich nicht (${d.anders})`); }
+  await tap(p, 'seite', 'workouts'); await tap(p, 'w-gruppe', 'uebungen'); await tap(p, 'technik', 'liegestuetz'); const f = p.locator('.blatt .film'); await f.and(p.locator('[data-bild]')).waitFor();
+  const gesehen = new Set(); for (let i = 0; i < 40; i++) { gesehen.add(await f.getAttribute('data-bild')); await p.waitForTimeout(80); } assert.ok(gesehen.size > 8, `nur ${gesehen.size} Bilder gesehen`);
+  await p.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(200); const still = await f.getAttribute('data-bild'); await p.waitForTimeout(900); assert.equal(await f.getAttribute('data-bild'), still, 'Bewegung reduzieren'); await p.emulateMedia({ reducedMotion: null });
+  await p.locator('.blatt [data-a=blatt-zu]').tap(); await starten(p, 'klassik', true); await p.locator('.t-bild .film[data-film=w_armkreisen][data-bild]').waitFor(); await k.close();
+});
 
 for (const [wie, groesse] of [['iPhone', IPHONE], ['320 px', KLEIN]]) test(`Mein Standard komplett: ${wie}`, async () => {
   const { k, p } = await neu({ groesse }), kurz = groesse === KLEIN ? 'klein' : 'iphone', gesehen = new Set();
@@ -193,7 +225,8 @@ test('Echte Uhr: 60 s im EMOM weichen höchstens 0,2 s ab, auch bei träger App'
 
 test('Offline und Update ohne Datenverlust, nie im Workout', async () => {
   const { k, p } = await neu({ uhr: false, sw: 'allow', url: adresse(s2) }); await p.waitForFunction(() => navigator.serviceWorker.controller); await tap(p, 'seite', 'mehr'); await p.locator('[data-a=startwert][data-x=klimmzug][data-um="1"]').tap(); await p.waitForTimeout(100);
-  await k.setOffline(true); await p.reload(); await p.getByRole('heading', { name: 'Dein Standard' }).waitFor(); await starten(p, 'kurz'); await bild(p, 'iphone-50-offline');
+  await k.setOffline(true); await p.reload(); await p.getByRole('heading', { name: 'Mein Standard' }).waitFor(); await p.locator('.held .film[data-bild]').waitFor(); await starten(p, 'kurz'); await p.locator('.t-bild .film[data-bild]').waitFor(); await bild(p, 'iphone-50-offline');
+  assert.equal(await p.evaluate(async () => (await (await caches.open('wechselsatz-bilder-1')).keys()).length), Object.keys(FIGUREN).length * 2);
   await k.setOffline(false); bearbeiten = (d, b) => (['sw.js', 'js/version.js'].includes(d) ? Buffer.from(b.toString().replace(/'\d+\.\d+\.\d+'/, "'9.9.9'")) : b);
   await p.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); }); await p.waitForFunction(async () => (await navigator.serviceWorker.getRegistration()).waiting);
   await p.waitForTimeout(300); assert.equal(await p.locator('.update').count(), 0, 'Meldung im Workout'); await tap(p, 'weiter'); await p.waitForTimeout(1100); await tap(p, 'weiter'); await p.locator('.t-kopf [data-x=beenden]').tap(); await tap(p, 'beenden'); await tap(p, 'speichern');

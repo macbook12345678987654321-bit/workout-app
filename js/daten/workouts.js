@@ -67,14 +67,14 @@ export const WORKOUTS = [
 ];
 
 export const AUFWAERMEN = [
-  ['Armkreisen', 'Große Kreise, erst vorwärts, dann rückwärts.'],
-  ['Hüftbeugen ohne Gewicht', 'Hüfte zurückschieben, Rücken bleibt gerade.'],
-  ['Kniebeugen', 'Langsam, nur so tief wie angenehm.'],
-  ['Handgelenke kreisen', 'In beide Richtungen, danach sanft dehnen.'],
-  ['Marschieren auf der Stelle', 'Knie locker anheben, Arme mitnehmen.'],
-  ['Katze und Kuh', 'Vierfüßlerstand oder Hände auf einem Tisch. Rücken rund, dann lang.'],
-  ['Glute Bridge', 'Hüfte langsam heben und senken.'],
-  ['Leichte Liegestütze', 'Hände erhöht auf einem festen Tisch.'],
-  ['Schulterblätter ziehen', 'Schultern nach hinten und unten ziehen, kurz halten.'],
-  ['Lockerer Hang', 'Füße am Boden, nur einen Teil des Gewichts an die Stange. Ohne Stange: Arme lang nach oben strecken.'],
+  ['Armkreisen', 'Große Kreise, erst vorwärts, dann rückwärts.', 'w_armkreisen'],
+  ['Hüftbeugen ohne Gewicht', 'Hüfte zurückschieben, Rücken bleibt gerade.', 'w_hueftbeugen'],
+  ['Kniebeugen', 'Langsam, nur so tief wie angenehm.', 'kniebeuge'],
+  ['Handgelenke kreisen', 'In beide Richtungen, danach sanft dehnen.', 'w_handgelenke'],
+  ['Marschieren auf der Stelle', 'Knie locker anheben, Arme mitnehmen.', 'w_marsch'],
+  ['Katze und Kuh', 'Vierfüßlerstand oder Hände auf einem Tisch. Rücken rund, dann lang.', 'w_katze'],
+  ['Glute Bridge', 'Hüfte langsam heben und senken.', 'glute_bridge'],
+  ['Leichte Liegestütze', 'Hände erhöht auf einem festen Tisch.', 'w_liegestuetz'],
+  ['Schulterblätter ziehen', 'Schultern nach hinten und unten ziehen, kurz halten.', 'w_schultern'],
+  ['Lockerer Hang', 'Füße am Boden, nur einen Teil des Gewichts an die Stange. Ohne Stange: Arme lang nach oben strecken.', 'w_hang'],
 ];

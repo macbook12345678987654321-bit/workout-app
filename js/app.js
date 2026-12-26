@@ -9,6 +9,7 @@ import * as Ton from './ton.js';
 import * as Seiten from './seiten.js';
 import { trainingSeite, zahlen, nameVon } from './training.js';
 import { icon, knopf, esc } from './teile.js';
+import { filme, vorladen } from './grafiken.js';
 
 const STANDARD = { eingerichtet: false, wechselzeit: 30, grenze: 30, knie: true, stangeHoch: true, technik: true, aufwaermen: 5, tonVorrang: false, tonErsatz: false, ansage: false, installWeg: false, gesichertBei: 0, gesichertAm: 0, startwerte: {}, anpassung: {} };
 const app = document.querySelector('#app');
@@ -18,7 +19,7 @@ const installiert = navigator.standalone === true || matchMedia('(display-mode: 
 
 const S = {
   seite: 'start', arg: null, zurueckZu: 'start', einst: structuredClone(STANDARD), eigene: [], einheiten: [], saetze: [], lauf: null, blatt: null, meldung: null,
-  filter: { zeit: 20, geraet: 'beides', art: 'alle' }, gruppe: 'ganz', vTeil: 'einheiten', fUebung: null, fPunkt: null, fragen: { klimmzug: 5, liegestuetz: 15 }, frisch: null, erledigt: new Set(), bau: null, import: null, update: null,
+  filter: { zeit: 20, geraet: 'beides', alle: false }, muster: 'alle', gruppe: 'ganz', vTeil: 'einheiten', fUebung: null, fPunkt: null, fragen: { klimmzug: 5, liegestuetz: 15 }, frisch: null, erledigt: new Set(), bau: null, import: null, update: null,
   wachbar: 'wakeLock' in navigator,
   get installieren() { return istIOS && !installiert && !this.einst.installWeg; },
   workout(id) { return this.eigene.find((w) => w.id === id) ?? WORKOUTS.find((w) => w.id === id); },
@@ -48,11 +49,12 @@ function malen() {
   }
   if (S.blatt) h += Seiten.blatt(S);
   if (S.meldung) h += `<div class="meldung" role="status">${esc(S.meldung)}</div>`;
-  const ort = `${S.seite}|${S.arg}`, scroll = ort === gezeichnet ? scrollY : 0, blattScroll = app.querySelector('.blatt')?.scrollTop ?? 0, wahlScroll = [...app.querySelectorAll('.wahl')].map((e) => e.scrollLeft);
+  const ort = `${S.seite}|${S.arg}|${S.einst.eingerichtet}`, scroll = ort === gezeichnet ? scrollY : 0, blattScroll = app.querySelector('.blatt')?.scrollTop ?? 0, wahlScroll = [...app.querySelectorAll('.wahl')].map((e) => e.scrollLeft);
   const fokus = document.activeElement?.dataset?.a ? [document.activeElement.dataset.a, document.activeElement.dataset.x, document.activeElement.dataset.um] : null;
   app.innerHTML = h;
   document.body.classList.toggle('im-training', !!imTraining);
-  if (imTraining) { zahlen(z, Date.now(), app); einpassen(); }
+  if (imTraining) { zahlen(z, Date.now(), app); einpassen(); const n = T.naechster(z); if (S.einst.technik && (n?.uebung || n?.bild)) vorladen(n.uebung ?? n.bild); }
+  filme();
   scrollTo(0, scroll); if (ort === gezeichnet) app.querySelectorAll('.wahl').forEach((e, i) => { e.scrollLeft = wahlScroll[i] ?? 0; });
   gezeichnet = ort;
   if (S.blatt) app.querySelector('.blatt').scrollTop = blattScroll;
@@ -120,7 +122,8 @@ const auftrag = {
   seite: (x) => { const [s, a] = x.split('|'); if (s === 'verlauf' || s === 'einheit') S.fPunkt = null; gehe(s, a ?? null); },
   blatt: (x) => { S.blatt = x; malen(); }, 'blatt-zu': () => { S.blatt = null; malen(); },
   'install-weg': async () => { S.einst.installWeg = true; await einstSpeichern(); malen(); },
-  'f-zeit': (x) => { S.filter.zeit = +x; malen(); }, 'f-geraet': (x) => { S.filter.geraet = x; malen(); }, 'f-art': (x) => { S.filter.art = x; malen(); },
+  'f-zeit': (x) => { S.filter.zeit = +x; S.filter.alle = false; malen(); }, 'f-geraet': (x) => { S.filter.geraet = x; S.filter.alle = false; malen(); }, 'f-alle': () => { S.filter.alle = true; malen(); }, 'f-muster': (x) => { S.muster = x; malen(); },
+  uebungen: () => { S.gruppe = 'uebungen'; gehe('workouts'); },
   'w-gruppe': (x) => { S.gruppe = x; malen(); }, 'v-teil': (x) => { S.vTeil = x; malen(); }, 'f-punkt': (x) => { S.fPunkt = x; malen(); },
   vorbereiten: (x) => { S.zurueckZu = S.seite === 'workouts' ? 'workouts' : 'start'; gehe('vorbereitung', x); },
   technik: (x) => { S.blatt = `technik-id|${x}`; malen(); },
@@ -280,7 +283,7 @@ async function offline() {
   try {
     dienst = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
     const da = () => { if (dienst.waiting && navigator.serviceWorker.controller) { S.update = dienst.waiting; if (S.seite !== 'training') malen(); } };
-    da();
+    da(); dienst.active?.postMessage('bilder-holen');
     dienst.addEventListener('updatefound', () => { const n = dienst.installing; n.addEventListener('statechange', () => { if (n.state === 'installed') da(); }); });
   } catch (e) { console.warn('Offline-Betrieb nicht verfügbar', e); }
 }

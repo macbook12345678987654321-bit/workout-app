@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { WORKOUTS } from '../js/daten/workouts.js';
+import { WORKOUTS, AUFWAERMEN } from '../js/daten/workouts.js';
+import { FIGUREN } from '../js/daten/figuren.js';
 import { UEBUNGEN, uebung, QUELLEN } from '../js/daten/uebungen.js';
 import * as R from '../js/kern/regeln.js';
 import * as T from '../js/kern/timer.js';
@@ -207,6 +208,11 @@ test('Offline-Liste enthält jede Datei, Versionen stimmen überein', () => {
   const wurzel = new URL('../', import.meta.url);
   const sw = readFileSync(new URL('sw.js', wurzel), 'utf8');
   const liste = [...sw.match(/const DATEIEN = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  // Jede Übung und jede Aufwärmübung hat eine Figur, und jede Figur liegt offline bereit.
+  const figuren = [...sw.match(/const FIGUREN = \[([\s\S]*?)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual([...figuren].sort(), Object.keys(FIGUREN).sort());
+  for (const id of [...UEBUNGEN.map((u) => u.id), ...AUFWAERMEN.map((x) => x[2])]) assert.ok(figuren.includes(id), id);
+  for (const f of figuren.flatMap((n) => [`${n}.webp`, `${n}-klein.webp`])) assert.ok(existsSync(new URL(`bilder/${f}`, wurzel)), f);
   const alle = ['js', 'css', 'icons'].flatMap((o) => readdirSync(new URL(o + '/', wurzel), { recursive: true }).filter((f) => /\.\w+$/.test(f)).map((f) => `${o}/${f}`));
   for (const f of [...alle, 'index.html', 'manifest.webmanifest']) assert.ok(liste.includes(f), f);
   for (const f of liste.filter((x) => x !== './')) assert.ok(existsSync(new URL(f, wurzel)), f);

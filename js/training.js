@@ -2,7 +2,7 @@
 import { uebung } from './daten/uebungen.js';
 import { ARTEN } from './daten/workouts.js';
 import * as T from './kern/timer.js';
-import { grafik } from './grafiken.js';
+import { film, mini } from './grafiken.js';
 import { esc, uhr, icon, knopf, einheitWort } from './teile.js';
 
 const seiteWort = (s) => ({ links: 'links', rechts: 'rechts', beide: 'je Seite' })[s] ?? '';
@@ -43,10 +43,10 @@ export function trainingSeite(z, jetzt, S, info) {
   const swing = maximal && uebung(gezeigt.uebung).grenze;
 
   let mitte = `<div class="t-phase">${icon(ic)}<span>${wort}</span></div>`;
-  if (a.typ === 'aufwaermen') mitte += `<h1 class="t-name">${esc(a.name)}</h1><div class="t-zeit" id="zeit"></div><p class="t-info">${esc(a.text)}</p>`;
-  else if (gezeigt?.teile) mitte += `<div class="t-zeit" id="zeit"></div>${art === 'leiter' ? `<p class="t-info">Durchgang ${gezeigt.durchgang}, ${gezeigt.stufe} ${gezeigt.stufe === 1 ? 'Wiederholung' : 'Wiederholungen'}</p>` : ''}<ol class="t-teile">${gezeigt.teile.map((t) => `<li>${mitVorgabe(t.uebung, t.soll, t.seite)}</li>`).join('')}</ol>`;
+  if (a.typ === 'aufwaermen') mitte += `<h1 class="t-name">${esc(a.name)}</h1><div class="t-zeit" id="zeit"></div>${S.einst.technik && a.bild ? `<div class="t-bild">${film(a.bild, a.name)}</div>` : ''}<p class="t-info">${esc(a.text)}</p>`;
+  else if (gezeigt?.teile) mitte += `<div class="t-zeit" id="zeit"></div>${art === 'leiter' ? `<p class="t-info">Durchgang ${gezeigt.durchgang}, ${gezeigt.stufe} ${gezeigt.stufe === 1 ? 'Wiederholung' : 'Wiederholungen'}</p>` : ''}<ol class="t-teile">${gezeigt.teile.map((t) => `<li>${mitVorgabe(t.uebung, t.soll, t.seite)}</li>`).join('')}</ol>${S.einst.technik ? `<button type="button" class="t-minis" data-a="blatt" data-x="technik" aria-label="Technik ansehen">${[...new Set(gezeigt.teile.map((t) => t.uebung))].slice(0, 4).map(mini).join('')}</button>` : ''}`;
   else if (!gezeigt) mitte += '<h1 class="t-name">Gleich geschafft</h1><div class="t-zeit" id="zeit"></div>';
-  else mitte += `<h1 class="t-name">${nachher ? '<small>Gleich</small>' : ''}${mitVorgabe(gezeigt.uebung, gezeigt.soll, gezeigt.seite)}</h1><div class="t-zeit" id="zeit"></div>${S.einst.technik ? `<button type="button" class="t-bild" data-a="blatt" data-x="technik" aria-label="Technik ansehen">${grafik(gezeigt.uebung, uebung(gezeigt.uebung).name)}</button>` : ''}`;
+  else mitte += `<h1 class="t-name">${nachher ? '<small>Gleich</small>' : ''}${mitVorgabe(gezeigt.uebung, gezeigt.soll, gezeigt.seite)}</h1><div class="t-zeit" id="zeit"></div>${S.einst.technik ? `<button type="button" class="t-bild" data-a="blatt" data-x="technik" aria-label="Technik ansehen">${film(gezeigt.uebung, uebung(gezeigt.uebung).name)}</button>` : ''}`;
 
   if (gezeigt?.uebung && a.typ !== 'aufwaermen' && (a.typ !== 'wechsel' || art === 'tabata')) {
     const letzter = info.letzter(gezeigt), best = info.best(gezeigt.uebung);
@@ -81,10 +81,10 @@ export function trainingSeite(z, jetzt, S, info) {
     <header class="t-kopf">${knopf('blatt', '', { x: 'beenden', i: 'zu', label: 'Workout beenden', k: 'rund' })}<div><b>${esc(z.workout.name)}</b><span>${a.typ === 'aufwaermen' ? `Übung ${z.i + 1} von ${z.ab.filter((x) => x.typ === 'aufwaermen').length}` : rundeText} · <span id="gesamt"></span></span></div>${knopf('pause', '', { i: 'pause', label: 'Pause', k: 'rund' })}</header>
     <div class="t-mitte">${mitte}</div>
     <footer class="t-fuss"><p class="t-danach">${danachText}</p>
-      <div class="t-reihe">${knopf('zurueck', art === 'amrap' ? 'Runde zurück' : 'Zurück', { i: 'zurueck', aus: a.typ === 'aufwaermen' || a.typ === 'bereit' })}
-      ${a.typ === 'wechsel' && art !== 'tabata' ? knopf('plus15', '+15 s') : art !== 'amrap' ? knopf('ueberspringen', 'Auslassen', { i: 'ueber', aus: a.typ === 'wechsel' || a.typ === 'bereit' || a.typ === 'aufwaermen' }) : ''}
-      ${a.typ !== 'aufwaermen' && gezeigt ? knopf('blatt', 'Tauschen', { x: 'tausch', i: 'tausch' }) : ''}
-      ${S.einst.technik && a.typ !== 'aufwaermen' && (tauschId || gezeigt?.teile) ? knopf('blatt', 'Technik', { x: 'technik', i: 'hilfe' }) : ''}</div>
+      ${a.typ === 'aufwaermen' ? '' : `<div class="t-reihe">${knopf('zurueck', art === 'amrap' ? 'Runde zurück' : 'Zurück', { i: 'zurueck', aus: a.typ === 'bereit' })}
+      ${a.typ === 'wechsel' && art !== 'tabata' ? knopf('plus15', '+15 s') : art !== 'amrap' ? knopf('ueberspringen', 'Auslassen', { i: 'ueber', aus: a.typ === 'wechsel' || a.typ === 'bereit' }) : ''}
+      ${gezeigt ? knopf('blatt', 'Tauschen', { x: 'tausch', i: 'tausch' }) : ''}
+      ${S.einst.technik && (tauschId || gezeigt?.teile) ? knopf('blatt', 'Technik', { x: 'technik', i: 'hilfe' }) : ''}</div>`}
       ${gross}</footer></main>`;
 }
 

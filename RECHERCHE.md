@@ -94,3 +94,14 @@ Zu Poliquin-Step-ups fanden sich nur Quellen von Trainern, keine eigene Studie.
 - **MacroFactor Workouts** fragt auf Wunsch, wie viele Wiederholungen noch gegangen wären. Weggelassen, weil es mehr Tippen bedeutet.
 
 Studien, die diese Apps direkt vergleichen, fanden sich nicht. Der [Vergleichstext](https://mesostrength.com/blog/best-hypertrophy-training-apps) stammt von einem Mitbewerber. Die Aussagen in diesem Abschnitt beruhen auf Suchauszügen, nicht auf vollständig gelesenen Studien.
+
+## 7. Bilder, Startseite und die springende Leiste (Version 1.1.0)
+
+| Frage | Ergebnis | Quelle | In der App |
+|---|---|---|---|
+| Bewegung oder Standbild? | Animationen halfen beim Lernen mehr als Standbilder, am stärksten bei Bewegungsabläufen (d = 1,06). Eine spätere Arbeit sieht das kritischer. | [Höffler und Leutner 2007](https://www.leibniz-ipn.de/en/research/publications/instructional-animation-versus-static-pictures-a-meta-analysis), [Gegenstimme](https://link.springer.com/article/10.1007/s11251-021-09541-w), [Judo-Studie](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7730545/) | Jede Übung bewegt sich. |
+| Was zeigen andere? | Muscle & Motion zeigt 3D mit farbigen Muskeln, Hevy Animationen, Fitbod Videos. | [Muscle & Motion](https://apps.apple.com/us/app/id1302056349), [Vergleich Hevy](https://loadmuscle.com/blog/load-muscle-vs-hevy), [Fitbod](https://www.techradar.com/health-fitness/fitbod-app-review) | 3D-Figur, Hauptmuskeln kräftig rot, Helfer hell. |
+| Wie viel auf die Startseite? | Wenige Auswahlen, ein klarer Hauptknopf. | [Fallstudie](https://uxplanet.org/home-workout-app-case-study-5a421bfcc457), [Leitfaden](https://dataconomy.com/2025/11/11/best-ux-ui-practices-for-fitness-apps-retaining-and-re-engaging-users/) | Ein großer Knopf, zwei Fragen, drei Vorschläge. |
+| Warum springt die Leiste? | Installierte Apps bekommen auf iOS auf kurzen Seiten eine um die Statusleiste zu kleine Fläche. Der leere Verlauf ist so eine Seite. | [Fehlerbeschreibung und Lösung](https://github.com/frappe/frappe-ui/pull/1289) | Jede Seite ist mindestens so hoch wie der Bildschirm. |
+
+Die Aussagen zu Animationen, Apps und Startseite stammen aus Suchauszügen, nicht aus ganz gelesenen Arbeiten. Die Lösung für die Leiste wurde dort nur im iPhone-Simulator geprüft, hier nur in Chromium. Welche Muskeln eine Übung trifft, ist eine eigene Zuordnung.

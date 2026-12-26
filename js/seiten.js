@@ -5,17 +5,33 @@ import * as R from './kern/regeln.js';
 import * as T from './kern/timer.js';
 import { VERSION } from './version.js';
 import { esc, uhr, minuten, datum, icon, knopf, wahl, schalter, zaehler, hinweis, technik, saetzeListe, satzName, einheitWort } from './teile.js';
-import { grafik } from './grafiken.js';
+import { mini, film, muskelnVon, MUSKELN } from './grafiken.js';
 import { eintragBlock, mitVorgabe } from './training.js';
 
 const kopf = (titel, zurueck) => `<header class="kopf">${zurueck ? knopf('seite', '', { x: zurueck, i: 'zurueck', label: 'Zurück', k: 'rund' }) : ''}<h1>${esc(titel)}</h1></header>`;
 const geraete = (w) => { const h = R.hoehen(w); return [h.length ? `Stange ${h.map((x) => STANGE[x].name).join(' und ')}` : '', R.brauchtKb(w) ? 'Kettlebell' : ''].filter(Boolean).join(' + ') || 'Ohne Gerät'; };
 
+const zeitVon = (S, w, ctx) => { const e = R.echteDauer(w, S.einheiten); return `${e ? '' : 'ca. '}${minuten(e ?? R.dauer(w, ctx))}`; };
+/** Kurze Fakten mit Zeichen und Wort. */
+const fakten = (l) => `<span class="fakten">${l.map(([i, t]) => `<span>${icon(i)}${t}</span>`).join('')}</span>`;
+const anzahl = (w) => `${new Set(w.uebungen.map((e) => e.u)).size} Übungen`;
+
+/** Jedes Workout zeigt eine andere seiner Übungen, damit die Karten sich unterscheiden. */
+const titelbild = (w) => w.uebungen[[...w.id].reduce((s, z) => s * 31 + z.charCodeAt(0) & 0xffff, 7) % w.uebungen.length].u;
+
 function karte(S, w0) {
-  const ctx = S.ctx(w0), { workout: w } = R.anpassen(w0, ctx);
-  const echt = R.echteDauer(w, S.einheiten);
-  return `<li><button type="button" class="karte" data-a="vorbereiten" data-x="${esc(w0.id)}"><span class="ka-kopf"><b>${esc(w0.name)}</b><span class="ka-zeit">${echt ? '' : 'ca. '}${minuten(echt ?? R.dauer(w, ctx))}</span></span>
-    <span class="ka-text">${ARTEN[w.art].name} · ${esc(geraete(w))}</span><span class="ka-folge">${w.uebungen.map((e) => esc(uebung(e.u).name)).join(' → ')}</span></button></li>`;
+  const ctx = S.ctx(w0), { workout: w } = R.anpassen(w0, ctx), n = [...new Set(w.uebungen.map((e) => uebung(e.u).name))];
+  return `<li><button type="button" class="karte mit-bild" data-a="vorbereiten" data-x="${esc(w0.id)}">${mini(titelbild(w))}<span class="ka-inhalt"><b class="ka-name">${esc(w0.name)}</b>
+    ${fakten([['zeit', zeitVon(S, w, ctx)], ['geraet', esc(geraete(w))]])}<span class="ka-folge">${n.slice(0, 3).map(esc).join(', ')}${n.length > 3 ? ` und ${n.length - 3} mehr` : ''}</span></span>${icon('weiter')}</button></li>`;
+}
+
+/** Montag bis Sonntag: An welchen Tagen wurde trainiert? */
+function wochenleiste(S) {
+  const heute = new Date(); heute.setHours(0, 0, 0, 0);
+  const tage = Array.from({ length: 7 }, (_, i) => { const d = new Date(heute); d.setDate(d.getDate() - ((heute.getDay() + 6) % 7) + i); return d; });
+  const am = (d) => S.einheiten.filter((e) => new Date(e.zeit).toDateString() === d.toDateString()).length, n = tage.reduce((s, d) => s + am(d), 0);
+  return `<section class="kasten wochenleiste"><div class="wl-kopf"><h2>Diese Woche</h2><span>${n === 0 ? 'Noch kein Training' : n === 1 ? '1 Training' : `${n} Trainings`}</span></div>
+  <ol>${tage.map((d) => { const da = am(d) > 0, jetzt = +d === +heute; return `<li class="${da ? 'da' : ''} ${jetzt ? 'heute' : ''}" aria-label="${d.toLocaleDateString('de-DE', { weekday: 'long' })}${jetzt ? ', heute' : ''}${da ? ', trainiert' : ''}"><small aria-hidden="true">${d.toLocaleDateString('de-DE', { weekday: 'short' })}</small><i>${da ? icon('ok') : d.getDate()}</i></li>`; }).join('')}</ol></section>`;
 }
 
 export function start(S) {
@@ -23,34 +39,39 @@ export function start(S) {
   const passt = (w0) => {
     const { workout: w } = R.anpassen(w0, S.ctx(w0));
     const min = R.dauer(w, S.ctx(w0)) / 60, ziel = +f.zeit;
-    return w.id !== 'tabata' && w.id !== 'standard' && Math.abs(min - ziel) <= (ziel === 30 ? 7 : ziel === 20 ? 5 : 3) && (f.art === 'alle' || w.art === f.art)
+    return w.id !== 'tabata' && w.id !== 'standard' && Math.abs(min - ziel) <= (ziel === 30 ? 7 : ziel === 20 ? 5 : 3)
       && (f.geraet === 'beides' || (f.geraet === 'stange' ? !R.brauchtKb(w) : !R.hoehen(w).length));
   };
-  const treffer = [...S.eigene, ...WORKOUTS.filter((w) => w.gruppe === 'ganz'), ...WORKOUTS.filter((w) => w.gruppe !== 'ganz')].filter(passt);
-  const standard = S.workout('standard');
+  const alle = [...S.eigene, ...WORKOUTS.filter((w) => w.gruppe === 'ganz'), ...WORKOUTS.filter((w) => w.gruppe !== 'ganz')].filter(passt);
+  // Zuerst von jeder Art ein Workout, damit die drei Vorschläge verschieden sind.
+  const erste = alle.filter((w, i) => alle.findIndex((x) => x.art === w.art) === i), treffer = [...erste, ...alle.filter((w) => !erste.includes(w))];
+  const standard = S.workout('standard'), sctx = S.ctx(standard), sw = R.anpassen(standard, sctx).workout;
   const letzte = [...S.einheiten].sort((a, b) => b.zeit - a.zeit)[0];
   const lw = letzte && S.workout(letzte.workoutId);
-  return `${kopf('Wechselsatz')}
+  return `<header class="kopf gruss"><div><p>${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>Bereit fürs Training?</h1></div></header>
   ${S.lauf ? `<section class="kasten wichtig"><h2>Workout fortsetzen?</h2><p>${esc(S.lauf.workout.name)}, ${uhr(T.gesamt(S.lauf, Date.now()) / 1000)} min trainiert.</p>${knopf('fortsetzen', 'Fortsetzen', { k: 'haupt', i: 'arbeit' })}${knopf('lauf-beenden', 'Beenden und eintragen')}</section>` : ''}
   ${S.installieren ? `<section class="kasten"><h2>Zuerst installieren</h2><p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Browser und installierte App haben getrennte Daten.</p>${knopf('install-weg', 'Hier trotzdem weiter')}</section>` : ''}
   ${S.sicherungFaellig() ? `<section class="kasten"><h2>Zeit für eine Sicherung</h2><p>${S.einheiten.length - S.einst.gesichertBei} Einheiten liegen nur auf diesem Gerät.</p>${knopf('export', 'Jetzt sichern')}</section>` : ''}
-  ${S.lauf ? '' : `<section><h2>Dein Standard</h2><ul class="karten">${karte(S, standard)}</ul></section>`}
+  ${S.lauf ? '' : `<section class="held"><div class="held-text"><h2>Mein Standard</h2>${fakten([['zeit', zeitVon(S, sw, sctx)], ['liste', anzahl(sw)], ['runden', `${sw.runden} Runden`]])}</div>${film('klimmzug', 'Klimmzüge')}
+    ${knopf('vorbereiten', 'Los geht’s', { x: 'standard', k: 'hell-gross', i: 'arbeit', label: 'Los geht’s: Mein Standard' })}</section>`}
+  ${wochenleiste(S)}
   ${!S.lauf && lw && lw.id !== 'standard' ? `<section><h2>Zuletzt gemacht</h2><ul class="karten">${karte(S, lw)}</ul></section>` : ''}
-  <section><h2>Schnellstart</h2>
-    <h3 class="feld">Zeit</h3>${wahl('f-zeit', [[10, '10 min'], [20, '20 min'], [30, '30 min']], f.zeit, 'Zeit')}
-    <h3 class="feld">Gerät</h3>${wahl('f-geraet', [['beides', 'Beides'], ['stange', 'Stange'], ['kettlebell', 'Kettlebell']], f.geraet, 'Gerät')}
-    <h3 class="feld">Art</h3>${wahl('f-art', [['alle', 'Alle'], ...['max', 'saetze', 'emom', 'zirkel', 'amrap', 'leiter'].map((a) => [a, ARTEN[a].name])], f.art, 'Art')}
-    <p class="klein anzahl" role="status">${treffer.length === 1 ? '1 passendes Workout' : `${treffer.length} passende Workouts`}</p>
-    <ul class="karten">${treffer.map((w) => karte(S, w)).join('')}</ul>${treffer.length ? '' : hinweis('Dafür gibt es noch kein Workout. Wähle eine andere Zeit oder Art.')}</section>`;
+  <section><h2>Oder etwas anderes</h2>
+    <h3 class="feld">Wie viel Zeit hast du?</h3>${wahl('f-zeit', [[10, '10 min'], [20, '20 min'], [30, '30 min']], f.zeit, 'Zeit')}
+    <h3 class="feld">Womit?</h3>${wahl('f-geraet', [['beides', 'Beides'], ['stange', 'Stange'], ['kettlebell', 'Kettlebell']], f.geraet, 'Gerät')}
+    <ul class="karten treffer">${(f.alle ? treffer : treffer.slice(0, 3)).map((w) => karte(S, w)).join('')}</ul>
+    ${treffer.length ? '' : hinweis('Dafür gibt es noch kein Workout. Wähle eine andere Zeit.')}${!f.alle && treffer.length > 3 ? knopf('f-alle', `Alle ${treffer.length} zeigen`) : ''}</section>`;
 }
 
+const GRUPPEN = [['ganz', 'Ganzkörper', 'Kettlebell und Stange gemischt. Viele Muskeln arbeiten zusammen.'], ['cali', 'Stange', 'Nur Stange und Körpergewicht.'], ['kb', 'Kettlebell', 'Nur Kettlebell und Körpergewicht. Keine Stange.'], ['fest', 'Klassiker', 'Die zwölf Klassiker.'], ['eigen', 'Eigene', 'Kopiere eine Vorlage oder fang neu an.'], ['uebungen', 'Übungen', 'Tippe auf eine Übung und sieh dir die Bewegung an.']];
 export function workouts(S) {
   const liste = (l) => `<ul class="karten">${l.map((w) => karte(S, w)).join('')}</ul>`;
   const block = (g) => Object.keys(ARTEN).map((a) => [a, WORKOUTS.filter((w) => w.gruppe === g && w.art === a)]).filter(([, l]) => l.length)
-    .map(([a, l]) => `<h3>${ARTEN[a].name}</h3><p class="klein">${ARTEN[a].kurz}</p>${liste(l)}`).join('');
-  return `${kopf('Workouts')}${wahl('w-gruppe', [['ganz', 'Ganzkörper'], ['cali', 'Stange'], ['kb', 'Kettlebell'], ['fest', 'Klassiker'], ['eigen', 'Eigene']], S.gruppe, 'Gruppe')}
-  ${S.gruppe === 'eigen' ? `<section><p class="klein">Kopiere eine Vorlage oder fang neu an.</p>${knopf('w-neu', 'Neues Workout', { k: 'haupt' })}${S.eigene.length ? liste(S.eigene) : hinweis('Du hast noch keine eigenen Workouts. Öffne ein Workout und tippe auf „Kopieren und ändern“.')}</section>`
-    : `<section><p class="klein">${{ ganz: 'Kettlebell und Stange gemischt. Vor allem Übungen, bei denen viele Muskeln zusammenarbeiten.', cali: 'Calisthenics: nur Stange und Körpergewicht.', kb: 'Nur Kettlebell und Körpergewicht. Keine Stange.', fest: 'Die zwölf Klassiker.' }[S.gruppe]}</p>${block(S.gruppe)}</section>`}`;
+    .map(([a, l]) => `<section class="art"><h2>${ARTEN[a].name}</h2><p class="klein">${ARTEN[a].kurz}</p>${liste(l)}</section>`).join('');
+  const eigen = () => `${knopf('w-neu', 'Neues Workout', { k: 'haupt' })}${S.eigene.length ? liste(S.eigene) : hinweis('Du hast noch keine eigenen Workouts. Öffne ein Workout und tippe auf „Kopieren und ändern“.')}`;
+  const bibliothek = () => `${wahl('f-muster', [['alle', 'Alle'], ...Object.entries(MUSTER)], S.muster, 'Muster')}<ul class="gitter-u">${UEBUNGEN.filter((u) => S.muster === 'alle' || u.muster === S.muster).map((u) => `<li><button type="button" class="u-karte" data-a="technik" data-x="${u.id}">${mini(u.id)}<b>${esc(u.name)}</b><small>${muskelnVon(u.id).haupt.map((m) => MUSKELN[m]).join(', ')}</small></button></li>`).join('')}</ul>`;
+  return `${kopf('Workouts')}<div class="reiter" role="group" aria-label="Gruppe">${GRUPPEN.map(([g, t]) => `<button type="button" data-a="w-gruppe" data-x="${g}" aria-pressed="${g === S.gruppe}">${t}</button>`).join('')}</div>
+  <p class="klein einleitung">${GRUPPEN.find(([g]) => g === S.gruppe)[2]}</p>${S.gruppe === 'eigen' ? eigen() : S.gruppe === 'uebungen' ? bibliothek() : block(S.gruppe)}`;
 }
 
 export function vorbereitung(S, w0) {
@@ -58,7 +79,6 @@ export function vorbereitung(S, w0) {
   const h = R.hoehen(w), swing = w.uebungen.some((e) => e.u === 'swing');
   const schlecht = R.reihenfolge(w), muede = R.erholung(w, S.saetze);
   const altBasis = w.uebungen.filter((e) => e.p && ctx.basis(e.u).quelle === 'alt').map((e) => uebung(e.u).name);
-  const echt = R.echteDauer(w, S.einheiten);
   const lp = w.art === 'leiter' ? R.plan(w, ctx) : null;
   const umfang = w.art === 'amrap' ? `${w.minuten} Minuten, so viele Runden wie möglich` : lp ? `${lp.length} Stufen, bis ${Math.max(...lp.map((x) => x.stufe))} Wiederholungen` : w.art === 'saetze' ? `${w.runden} Sätze je Übung, ${R.pauseVon(w, ctx)} s Wechsel`
     : w.art === 'emom' ? `${w.runden} Runden, jede Übung 1 Minute` : `${w.runden} Runden, ${w.art === 'max' ? '' : `${w.arbeit} s Arbeit, `}${R.pauseVon(w, ctx)} s ${w.art === 'tabata' ? 'Pause' : 'Wechsel'}`;
@@ -68,15 +88,15 @@ export function vorbereitung(S, w0) {
   if (w.uebungen.some((e) => ['goblet_stuhl', 'kniebeuge_stuhl', 'dips_stuhl'].includes(e.u))) sicher.push('Steht ein fester Stuhl bereit, der nicht wegrutscht?');
   if (w.uebungen.some((e) => e.u === 'dips_stuhl')) sicher.push('Dips: nicht tiefer als bis die Schultern auf Ellbogenhöhe sind.');
   if (S.einst.knie) sicher.push('Knie: nur so tief, wie es ohne Schmerz geht. Tut es weh, hör auf oder tausch die Übung.');
-  return `${kopf(w0.name, S.zurueckZu)}<p class="unter">${ARTEN[w.art].name} · ${umfang} · ${echt ? '' : 'ca. '}${minuten(echt ?? R.dauer(w, ctx))}</p><p class="klein">${ARTEN[w.art].kurz}</p>
+  return `${kopf(w0.name, S.zurueckZu)}${fakten([['zeit', zeitVon(S, w, ctx)], ['geraet', esc(geraete(w))], ['runden', umfang]])}<p class="klein"><b>${ARTEN[w.art].name}:</b> ${ARTEN[w.art].kurz}</p>
   <section class="kasten sicher"><h2>Vor dem Start</h2><ul>${sicher.map((x) => `<li>${x}</li>`).join('') || '<li>Genug Platz um dich herum?</li>'}</ul></section>
   ${hinweise.length ? hinweis(`Angepasst: ${esc(hinweise.join(', '))}.`) : ''}
   ${muede.length ? hinweis(`${muede.map((m) => MUSTER[m]).join(' und ')}: Dein letzter Max-Satz ist weniger als 48 Stunden her. Mehr Erholung kann guttun.`, 'warn') : ''}
   ${altBasis.length ? hinweis(`Dein Bestwert für ${esc(altBasis.join(' und '))} ist älter als 6 Wochen.`) : ''}
   ${schlecht.map((x) => hinweis(esc(x.text), 'warn')).join('')}
-  <section><h2>Ablauf</h2><ol class="ablauf">${w.uebungen.map((e, i) => {
+  <section><h2>Ablauf</h2>${S.einst.technik ? '<p class="klein">Tippe auf ein Bild, um die Bewegung zu sehen.</p>' : ''}<ol class="ablauf">${w.uebungen.map((e, i) => {
     const v = w.art === 'leiter' && i === 0 ? null : R.vorgabe(e, ctx), u = uebung(e.u);
-    return `<li>${e.einmal && !w.uebungen[i - 1]?.einmal ? '<h3>Zum Abschluss, einmal</h3>' : ''}<div class="a-zeile">${S.einst.technik ? `<button type="button" class="a-bild" data-a="technik" data-x="${e.u}" aria-label="So geht’s: ${esc(u.name)}">${grafik(e.u, u.name)}</button>` : ''}<div class="a-text">${v === null ? `<span class="a-name">${esc(u.name)}<small>${w.art === 'leiter' ? `1 bis ${Math.max(...lp.map((x) => x.stufe))}` : w.art === 'max' ? (u.grenze ? `Maximum, höchstens ${S.einst.grenze}` : u.einheit === 'sek' ? 'so lange wie sauber möglich' : 'sauberes Maximum') : 'in deinem Tempo'}${u.einseitig ? ', je Seite' : ''}</small></span>`
+    return `<li>${e.einmal && !w.uebungen[i - 1]?.einmal ? '<h3>Zum Abschluss, einmal</h3>' : ''}<div class="a-zeile">${S.einst.technik ? `<button type="button" class="a-bild" data-a="technik" data-x="${e.u}" aria-label="So geht’s: ${esc(u.name)}">${mini(e.u)}</button>` : ''}<div class="a-text">${v === null ? `<span class="a-name">${esc(u.name)}<small>${w.art === 'leiter' ? `1 bis ${Math.max(...lp.map((x) => x.stufe))}` : w.art === 'max' ? (u.grenze ? `Maximum, höchstens ${S.einst.grenze}` : u.einheit === 'sek' ? 'so lange wie sauber möglich' : 'sauberes Maximum') : 'in deinem Tempo'}${u.einseitig ? ', je Seite' : ''}</small></span>`
       : zaehler('vorgabe', `${w0.id}|${e.u}`, v, { label: u.name, einheit: einheitWort(e.u), klein: [e.seite ?? (u.einseitig ? 'je Seite' : ''), e.p ? `${e.p} % von ${ctx.basis(e.u).wert}` : ''].filter(Boolean).join(', ') })}</div></div></li>`;
   }).join('')}</ol>${w.uebungen.some((e) => R.vorgabe(e, ctx) !== null) ? '<p class="klein">Änderungen an den Vorgaben merkt sich die App für dieses Workout.</p>' : ''}</section>
   <div class="paar">${knopf(w0.eigen ? 'w-bearbeiten' : 'w-kopieren', w0.eigen ? 'Bearbeiten' : 'Kopieren und ändern', { x: w0.id })}${w0.eigen ? knopf('blatt', 'Löschen', { x: `w-loeschen|${w0.id}` }) : ''}</div>
@@ -112,7 +132,7 @@ export function verlauf(S) {
   const tabs = wahl('v-teil', [['einheiten', 'Einheiten'], ['fortschritt', 'Fortschritt']], S.vTeil, 'Ansicht');
   if (S.vTeil === 'fortschritt') return `${kopf('Verlauf')}${tabs}${fortschritt(S, rek)}`;
   return `${kopf('Verlauf')}${tabs}${l.length ? `<ul class="karten">${l.map((e) => { const o = S.saetze.filter((s) => s.einheit === e.id && s.zustand === 'offen').length; return `<li><button type="button" class="karte" data-a="seite" data-x="einheit|${esc(e.id)}"><span class="ka-kopf"><b>${esc(e.workout.name)}</b><span class="ka-zeit">${uhr(e.dauer)}</span></span><span class="ka-text">${datum(e.zeit)}${e.runden !== undefined ? ` · ${e.runden} Runden${e.zusatz ? ` + ${e.zusatz}` : ''}` : ''}${e.komplett ? '' : ' · früher beendet'}</span>
-    ${mitRekord.has(e.id) || o || e.notiz ? `<span class="ka-folge">${mitRekord.has(e.id) ? `<b class="rekord">${icon('rekord')}${mitRekord.get(e.id) === 1 ? '1 Rekord' : `${mitRekord.get(e.id)} Rekorde`}</b> ` : ''}${mitRekord.has(e.id) && (o || e.notiz) ? '· ' : ''}${o ? `<b class="offen-w">${o} offen</b> ${e.notiz ? '· ' : ''}` : ''}${esc(e.notiz)}</span>` : ''}</button></li>`; }).join('')}</ul>` : hinweis('Hier stehen deine Einheiten, sobald du ein Workout gespeichert hast.')}`;
+    ${mitRekord.has(e.id) || o || e.notiz ? `<span class="ka-folge">${mitRekord.has(e.id) ? `<b class="rekord">${icon('rekord')}${mitRekord.get(e.id) === 1 ? '1 Rekord' : `${mitRekord.get(e.id)} Rekorde`}</b> ` : ''}${mitRekord.has(e.id) && (o || e.notiz) ? '· ' : ''}${o ? `<b class="offen-w">${o} offen</b> ${e.notiz ? '· ' : ''}` : ''}${esc(e.notiz)}</span>` : ''}</button></li>`; }).join('')}</ul>` : `<section class="leer">${film('swing', 'Swings')}<h2>Noch keine Einheiten</h2><p>Nach deinem ersten Workout stehen hier deine Werte und Rekorde.</p>${knopf('vorbereiten', 'Erstes Workout ansehen', { x: 'standard', k: 'haupt' })}</section>`}`;
 }
 
 function woche(S) {
@@ -121,7 +141,7 @@ function woche(S) {
 }
 function fortschritt(S, rek) {
   const ids = UEBUNGEN.map((u) => u.id).filter((id) => S.saetze.some((s) => s.uebung === id && s.zustand === 'bestaetigt'));
-  if (!ids.length) return hinweis('Hier siehst du deine Bestwerte, sobald du einen Satz eingetragen hast.');
+  if (!ids.length) return `<section class="leer">${film('goblet', 'Goblet Squat')}<h2>Noch keine Bestwerte</h2><p>Trag einen Satz ein. Dann siehst du hier deine Kurven und deine Sätze pro Woche.</p></section>`;
   const id = ids.includes(S.fUebung) ? S.fUebung : ids[0], u = uebung(id);
   const saetze = S.saetze.filter((s) => s.uebung === id && s.zustand === 'bestaetigt');
   const punkte = [...S.einheiten].sort((a, b) => a.zeit - b.zeit).flatMap((e) => { const l = saetze.filter((s) => s.einheit === e.id); return l.length ? [{ zeit: e.zeit, wert: Math.max(...l.map((s) => s.wert)), rekord: l.some((s) => rek.has(s.id)) }] : []; });
@@ -175,21 +195,21 @@ export function abschluss(S) {
 export function mehr(S) {
   const e = S.einst;
   return `${kopf('Mehr')}
-  <section><h2>Training</h2>${zaehler('e-zahl', 'aufwaermen', e.aufwaermen, { label: 'Aufwärmen', einheit: 'min' })}${zaehler('e-zahl', 'wechselzeit', e.wechselzeit, { label: 'Wechselzeit', einheit: 's', klein: 'für fertige Max-Runden' })}${zaehler('e-zahl', 'grenze', e.grenze, { label: 'Swings höchstens', einheit: 'Wdh.', klein: 'in Max-Sätzen' })}
-  ${schalter('knie', e.knie, 'Knie schonen', 'Goblet Squat zum Stuhl statt tiefer Kniebeugen und Ausfallschritte.')}${schalter('stangeHoch', e.stangeHoch, 'Stange bleibt auf hoch', 'Rudern an der hohen Stange statt darunter. Kein Umbau.')}${schalter('technik', e.technik, 'Technikhilfe', 'Zeigt Bilder zu jeder Übung.')}</section>
-  <section><h2>Dein Maximum</h2><p class="klein">Gilt, bis ein Max-Satz einen neueren Wert liefert.</p>${['klimmzug', 'liegestuetz'].map((id) => zaehler('startwert', id, e.startwerte[id]?.wert ?? uebung(id).standard, { label: uebung(id).name, einheit: 'Wdh.' })).join('')}</section>
-  <section><h2>Ton</h2>${knopf('ton-test', 'Ton testen', { k: 'haupt' })}<p class="klein">Nichts zu hören? Prüfe den Stummschalter und die Lautstärke. Bei gesperrtem Bildschirm oder in einer anderen App kommen keine Töne.</p>
+  ${knopf('uebungen', 'Alle Übungen ansehen', { i: 'uebungen' })}
+  <section class="kasten"><h2>Training</h2>${zaehler('e-zahl', 'aufwaermen', e.aufwaermen, { label: 'Aufwärmen', einheit: 'min' })}${zaehler('e-zahl', 'wechselzeit', e.wechselzeit, { label: 'Wechselzeit', einheit: 's', klein: 'für fertige Max-Runden' })}${zaehler('e-zahl', 'grenze', e.grenze, { label: 'Swings höchstens', einheit: 'Wdh.', klein: 'in Max-Sätzen' })}
+  ${schalter('knie', e.knie, 'Knie schonen', 'Goblet Squat zum Stuhl statt tiefer Kniebeugen und Ausfallschritte.')}${schalter('stangeHoch', e.stangeHoch, 'Stange bleibt auf hoch', 'Rudern an der hohen Stange statt darunter. Kein Umbau.')}${schalter('technik', e.technik, 'Technikhilfe', 'Zeigt die Bewegung zu jeder Übung.')}</section>
+  <section class="kasten"><h2>Dein Maximum</h2><p class="klein">Gilt, bis ein Max-Satz einen neueren Wert liefert.</p>${['klimmzug', 'liegestuetz'].map((id) => zaehler('startwert', id, e.startwerte[id]?.wert ?? uebung(id).standard, { label: uebung(id).name, einheit: 'Wdh.' })).join('')}</section>
+  <section class="kasten"><h2>Ton</h2>${knopf('ton-test', 'Ton testen', { k: 'haupt' })}<p class="klein">Nichts zu hören? Prüfe den Stummschalter und die Lautstärke. Bei gesperrtem Bildschirm oder in einer anderen App kommen keine Töne.</p>
   ${schalter('tonVorrang', e.tonVorrang, 'Ton trotz Stummschalter', 'Kann laufende Musik stoppen.')}${schalter('tonErsatz', e.tonErsatz, 'Ersatzweg für Töne', 'Einschalten, wenn Töne ausbleiben. Nutzt Audiodateien.')}${schalter('ansage', e.ansage, 'Übung ansagen', 'Spricht die nächste Übung. Braucht eine deutsche Stimme auf dem Gerät.')}</section>
-  <section><h2>Bildschirm</h2><p class="klein">${S.wachbar ? 'Der Bildschirm bleibt im Workout an.' : 'Dein Gerät kann den Bildschirm hier nicht anlassen. Stell die automatische Sperre in den iPhone-Einstellungen höher.'}</p></section>
-  <section><h2>Sicherung</h2><p class="klein">Deine Daten liegen nur auf diesem Gerät. Zuletzt gesichert: ${e.gesichertAm ? datum(e.gesichertAm) : 'noch nie'}.</p>${knopf('export', 'Sicherung speichern', { k: 'haupt' })}<label class="k datei"><span>Sicherung laden</span><input id="import" type="file" accept=".json,application/json"></label></section>
-  <section><h2>Übungen</h2><ul class="einfach">${UEBUNGEN.map((u) => `<li>${knopf('technik', u.name, { x: u.id, k: 'leise' })}</li>`).join('')}</ul></section>
-  <section><h2>Über</h2><p class="klein">Version ${VERSION}. Kettlebell ${KETTLEBELL_KG} kg, Stange ${STANGE.niedrig.cm} oder ${STANGE.hoch.cm} cm. Die App ersetzt keinen ärztlichen Rat. Bei Schmerzen aufhören und abklären lassen.</p></section>`;
+  <section class="kasten"><h2>Bildschirm</h2><p class="klein">${S.wachbar ? 'Der Bildschirm bleibt im Workout an.' : 'Dein Gerät kann den Bildschirm hier nicht anlassen. Stell die automatische Sperre in den iPhone-Einstellungen höher.'}</p></section>
+  <section class="kasten"><h2>Sicherung</h2><p class="klein">Deine Daten liegen nur auf diesem Gerät. Zuletzt gesichert: ${e.gesichertAm ? datum(e.gesichertAm) : 'noch nie'}.</p>${knopf('export', 'Sicherung speichern', { k: 'haupt' })}<label class="k datei"><span>Sicherung laden</span><input id="import" type="file" accept=".json,application/json"></label></section>
+  <section class="kasten"><h2>Über</h2><p class="klein">Version ${VERSION}. Kettlebell ${KETTLEBELL_KG} kg, Stange ${STANGE.niedrig.cm} oder ${STANGE.hoch.cm} cm. Die App ersetzt keinen ärztlichen Rat. Bei Schmerzen aufhören und abklären lassen.</p></section>`;
 }
 
 export function einrichten(S) {
   const f = S.fragen;
   const frage = (id, text) => `<section class="kasten"><h2>${text}</h2>${f[id] === null ? `<p>Wir starten vorsichtig mit ${uebung(id).standard}.</p>${knopf('frage-an', 'Wert eingeben', { x: id })}` : `${zaehler('frage', id, f[id], { label: uebung(id).name, einheit: 'Wdh.' })}${knopf('frage-aus', 'Weiß ich nicht', { x: id })}`}</section>`;
-  return `<header class="kopf"><h1>Willkommen</h1></header>${S.installieren ? '<section class="kasten wichtig"><h2>Zuerst installieren</h2><p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Öffne die App danach von dort. Browser und installierte App haben getrennte Daten.</p></section>' : ''}
+  return `<header class="kopf"><h1>Willkommen</h1></header><div class="buehne">${film('klimmzug', 'Klimmzüge')}</div>${S.installieren ? '<section class="kasten wichtig"><h2>Zuerst installieren</h2><p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Öffne die App danach von dort. Browser und installierte App haben getrennte Daten.</p></section>' : ''}
   <p>Zwei Fragen, dann geht es los. Daraus rechnet die App deine Vorgaben.</p>${frage('klimmzug', 'Wie viele Klimmzüge schaffst du am Stück?')}${frage('liegestuetz', 'Wie viele Liegestütze schaffst du am Stück?')}
   <section>${schalter('knie', S.einst.knie, 'Knie schonen', 'Goblet Squat zum Stuhl statt tiefer Kniebeugen und Ausfallschritte.')}${schalter('stangeHoch', S.einst.stangeHoch, 'Stange bleibt auf hoch', 'Du musst nie umbauen.')}</section>
   <div class="startleiste">${knopf('eingerichtet', 'Los geht’s', { k: 'haupt' })}</div>`;
@@ -198,7 +218,7 @@ export function einrichten(S) {
 export function blatt(S) {
   const [art, x] = S.blatt.split('|'), z = S.lauf;
   const huelle = (titel, inhalt) => `<div class="schleier" data-a="blatt-zu"></div><div class="blatt" role="dialog" aria-modal="true" aria-label="${esc(titel)}"><header><h2>${esc(titel)}</h2>${knopf('blatt-zu', '', { i: 'zu', label: 'Schließen', k: 'rund' })}</header>${inhalt}</div>`;
-  const uebungsListe = (l, a) => `<ul class="einfach">${l.map((u) => `<li>${knopf(a, `${esc(u.name)}<small>${MUSTER[u.muster]}${u.stange ? `, Stange ${STANGE[u.stange].name}` : ''}${u.kb ? ', Kettlebell' : ''}${u.kniefreundlich ? ', kniefreundlich' : ''}</small>`, { x: `${x ?? ''}|${u.id}`, k: 'leise' })}</li>`).join('')}</ul>`;
+  const uebungsListe = (l, a) => `<ul class="einfach">${l.map((u) => `<li>${knopf(a, `${mini(u.id)}<span>${esc(u.name)}<small>${MUSTER[u.muster]}${u.stange ? `, Stange ${STANGE[u.stange].name}` : ''}${u.kb ? ', Kettlebell' : ''}${u.kniefreundlich ? ', kniefreundlich' : ''}</small></span>`, { x: `${x ?? ''}|${u.id}`, k: 'leise' })}</li>`).join('')}</ul>`;
   if (art === 'beenden') return huelle('Workout beenden?', `<p>Du kannst speichern, was du bisher geschafft hast.</p>${knopf('blatt-zu', 'Weiter trainieren', { k: 'haupt' })}${knopf('beenden', 'Beenden und speichern')}${knopf('blatt', 'Verwerfen', { x: 'verwerfen' })}`);
   if (art === 'verwerfen') return huelle('Wirklich verwerfen?', `<p>Alle Werte aus diesem Workout gehen verloren.</p>${knopf('verwerfen', 'Verwerfen', { k: 'gefahr' })}${knopf('blatt-zu', 'Behalten')}`);
   if (art === 'eintrag') return huelle('Letzter Satz', eintragBlock(z));
@@ -213,9 +233,9 @@ export function blatt(S) {
   }
   if (art === 'tausch') {
     const a = T.jetziger(z).typ === 'arbeit' || T.jetziger(z).typ === 'amrap' ? T.jetziger(z) : T.naechster(z);
-    if (x === undefined && a.teile) return huelle('Was tauschen?', `<ul class="einfach">${a.teile.map((t) => `<li>${knopf('blatt', esc(uebung(t.uebung).name), { x: `tausch|${t.i}`, k: 'leise' })}</li>`).join('')}</ul>`);
+    if (x === undefined && a.teile) return huelle('Was tauschen?', `<ul class="einfach">${a.teile.map((t) => `<li>${knopf('blatt', `${mini(t.uebung)}<span>${esc(uebung(t.uebung).name)}</span>`, { x: `tausch|${t.i}`, k: 'leise' })}</li>`).join('')}</ul>`);
     const i = x ?? a.i, alt = z.workout.uebungen[i];
-    return huelle(`${uebung(alt.u).name} tauschen`, `<p class="klein">Gleiches Muster, kein Umbau der Stange. Gilt für den Rest des Workouts.</p><ul class="einfach">${R.tauschbar(alt.u, z.workout).filter((u) => u.einheit === uebung(alt.u).einheit || !alt.w).map((u) => `<li>${knopf('blatt', `${esc(u.name)}<small>${u.kniefreundlich ? 'kniefreundlich' : u.stange ? `Stange ${STANGE[u.stange].name}` : u.kb ? 'Kettlebell' : 'ohne Gerät'}</small>`, { x: `tausch2|${i}:${u.id}`, k: 'leise' })}</li>`).join('')}</ul>`);
+    return huelle(`${uebung(alt.u).name} tauschen`, `<p class="klein">Gleiches Muster, kein Umbau der Stange. Gilt für den Rest des Workouts.</p><ul class="einfach">${R.tauschbar(alt.u, z.workout).filter((u) => u.einheit === uebung(alt.u).einheit || !alt.w).map((u) => `<li>${knopf('blatt', `${mini(u.id)}<span>${esc(u.name)}<small>${u.kniefreundlich ? 'kniefreundlich' : u.stange ? `Stange ${STANGE[u.stange].name}` : u.kb ? 'Kettlebell' : 'ohne Gerät'}</small></span>`, { x: `tausch2|${i}:${u.id}`, k: 'leise' })}</li>`).join('')}</ul>`);
   }
   if (art === 'tausch2') return huelle(`${uebung(x.split(':')[1]).name}: wie lange?`, `${knopf('tauschen', 'Nur heute', { x: `${x}|heute`, k: 'haupt' })}${knopf('tauschen', 'Immer', { x: `${x}|immer` })}<p class="klein">„Immer“ speichert ${S.workout(z.workoutId)?.eigen ? 'dein Workout mit der neuen Übung' : 'eine eigene Kopie des Workouts'}.</p>`);
   if (art === 'b-tausch') return huelle('Übung tauschen', uebungsListe(R.tauschbar(S.bau.uebungen[x].u, { uebungen: [{ u: 'klimmzug' }, { u: 'rudern_stange' }] }), 'b-tauschen'));

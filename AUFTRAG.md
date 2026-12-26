@@ -1,4 +1,4 @@
-# Auftrag: Workout-App „Wechselsatz“ (Fassung 3)
+# Auftrag: Workout-App „Wechselsatz“ (Fassung 4)
 
 Baue mir eine Workout-App für zuhause, nur für mich privat.
 
@@ -60,7 +60,7 @@ Baue mir eine Workout-App für zuhause, nur für mich privat.
 - **Mein Standard:** Steht immer oben auf dem Start. 5 min Aufwärmen, dann 2 Runden: Klimmzüge → Liegestütze → Ausfallschritt nach hinten → Rudern → Dips am Stuhl → Wandsitz. Zum Abschluss einmal Hollow Hold, Pike-Liegestütze und Seitstütz. Jede Übung ist tauschbar, zum Beispiel Wandsitz gegen Poliquin-Step-ups.
 - **Knie schonen:** Schalter, am Anfang an. Kniebeugen gehen dann nur bis zum Stuhl. Eigene Workouts und „Mein Standard“ bleiben unverändert.
 - **Harte Sätze pro Woche:** Pro Bewegungsmuster, Richtwert 10. EMOM und AMRAP zählen nicht mit.
-- **Schnellstart:** Zeit (10, 20 oder 30 min) und Gerät (Stange, Kettlebell, beides) wählen, passende Workouts sehen. Das zuletzt gemachte Workout startet mit einem Tipp.
+- **Startseite:** Ganz oben „Mein Standard“ als große Karte mit Figur und einem Knopf. Darunter die Woche von Montag bis Sonntag mit Haken an Trainingstagen und das zuletzt gemachte Workout. Danach zwei Fragen: Wie viel Zeit (10, 20, 30 min)? Womit (Stange, Kettlebell, beides)? Dazu drei verschiedene Vorschläge, der Rest auf Tipp.
 - **Eigene Workouts:** Vorlage kopieren, Übungen tauschen, Reihenfolge, Runden und Zeiten ändern.
 - **Übung tauschen:** Auch während des Workouts. Nur gegen Übungen mit gleichem Bewegungsmuster **und passender Stangenhöhe**. Danach fragen: „Nur heute“ oder „Immer“.
 - **Verlauf:** Datum, Workout, Werte, Dauer, Notiz. Jeder Eintrag ist nachträglich änderbar und löschbar (mit Nachfrage).
@@ -119,7 +119,7 @@ Keine Sprünge. Das ist leiser in der Wohnung.
 
 Ausfallschritte mit und ohne Kettlebell haben getrennte Bestwerte.
 
-Pro Übung: Ablauf in höchstens 3 Sätzen, ein häufiger Fehler, eine leichtere und eine schwerere Variante, eine einfache selbst gezeichnete SVG-Grafik mit Start und Ende. Die Technikhilfe ist am Anfang an und abschaltbar.
+Pro Übung: Ablauf in höchstens 3 Sätzen, ein häufiger Fehler, eine leichtere und eine schwerere Variante, eine bewegte 3D-Figur mit rot markierten Muskeln. Die Figuren sind selbst gemacht, vorab berechnet und laufen offline. Ist „Bewegung reduzieren“ an, steht das Bild still. Auch die Aufwärmübungen haben eine Figur. Die Technikhilfe ist am Anfang an und abschaltbar.
 
 **Reihenfolge-Regeln (auch für den Baukasten):**
 
@@ -240,7 +240,7 @@ Im Zirkel darf ich früher aufhören. Der Rest der Arbeitszeit ist dann Pause.
 - Touch-Flächen mindestens 48 px, im Workout mindestens 64 px. Safe Areas, Dark Mode, auch auf 320 px Breite.
 - Farben nie allein verwenden, immer mit Wort oder Zeichen. Kontrast mindestens 4,5:1.
 - Sicherheitshinweise sind immer an.
-- Vier Bereiche: **Start**, **Workouts**, **Verlauf**, **Mehr**. Während des Workouts ist die Leiste weg.
+- Vier Bereiche: **Start**, **Workouts**, **Verlauf**, **Mehr**. Während des Workouts ist die Leiste weg. Auf allen vier Bereichen steht sie an genau derselben Stelle, auch wenn eine Seite kurz ist.
 - Vom Öffnen der App bis zum ersten Satz des letzten Workouts: höchstens 3 Tipper (Aufwärmen übersprungen).
 
 ---
