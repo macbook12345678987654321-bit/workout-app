@@ -37,8 +37,8 @@ Stand: 26. Dezember 2026. Grundlage sind Websuchen, also Auszüge aus App-Store-
 
 ## 4. Die Stange
 
-- Eine [Verkaufsanzeige](https://finn.no/386779027) nennt 92 und 138 cm. Das passt zu deinen Angaben.
-- Eine [andere Seite](https://expertbeacon.com/baseblocks-review/) nennt 190 und 240 cm. Das passt nicht zu dieser Bauart. **Miss bitte einmal nach.**
+- Eine [Verkaufsanzeige](https://finn.no/386779027) nennt 92 und 138 cm. Diese Werte sind inzwischen bestätigt und gelten in der App.
+- Eine [andere Seite](https://expertbeacon.com/baseblocks-review/) nennt 190 und 240 cm. Das passt nicht zu dieser Bauart.
 - Ein [Test](https://www.minusthegym.com/basebar-review-new-portable-pull-up-bar) des Vorgängermodells rät von Schwung ab. Dips hält er in der niedrigen Stellung für möglich. Dein Dip-Verbot ist also strenger als nötig. Ich habe es so gelassen.
 
 ## 5. Was sich im Auftrag geändert hat
@@ -74,3 +74,23 @@ KI-Trainer, Kamera-Zählung, Wochenplaner, soziale Funktionen. Das macht die App
 ### Eigene Festlegungen ohne Quelle
 
 Swing-Grenze 30, Leiter-Faktor 1,5, Startwerte 3 Klimmzüge und 10 Liegestütze, Erinnerung nach 10 Einheiten. Alles leicht zu ändern.
+
+## 6. Muskelaufbau, Knie und neue Übungen
+
+| Aussage | Quelle | In der App |
+|---|---|---|
+| Mehr Sätze pro Woche bringen mehr Muskeln, aber jeder weitere Satz bringt weniger. Ab etwa 10 pro Muskel und Woche wird es günstig. | [Übersicht](https://pmc.ncbi.nlm.nih.gov/articles/PMC5684266), [Übersicht 2022](https://pubmed.ncbi.nlm.nih.gov/35291645/) | Anzeige „Letzte 7 Tage“ mit Richtwert 10. Die App zählt Bewegungsmuster statt einzelner Muskeln, das ist eine Vereinfachung. |
+| Muskelaufbau klappt mit etwa 5 bis 30 Wiederholungen, wenn man nah ans Maximum geht. | [Übersicht](https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/), [Meta-Analyse](https://pubmed.ncbi.nlm.nih.gov/28834797/) | Max-Runden und Sätze im Wechsel. Über 30 Wiederholungen rät die App zur schwereren Variante. |
+| Belastete Beinübungen im Stand werden bei Knieproblemen oft auf 0 bis 45 Grad begrenzt, schwere Kniebeugen auf unter 90 Grad. | [NATA](https://pmc.ncbi.nlm.nih.gov/articles/PMC6208300), [Übersicht](https://pmc.ncbi.nlm.nih.gov/articles/PMC9897005) | „Knie schonen“: Kniebeugen nur bis zum Stuhl und nur so tief, wie es ohne Schmerz geht. |
+| Hüft- und Knieübungen zusammen helfen besser als Knieübungen allein. | [Leitlinie, Zusammenfassung](https://www.aafp.org/pubs/afp/issues/2020/1001/p442.html) | Mehr Kreuzheben und Glute Bridge. |
+| Tiefe Dips können die Schulter stark belasten. | [Studie](https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/) | Hinweis „nicht tiefer als Ellbogenhöhe“. |
+
+Zu Poliquin-Step-ups fanden sich nur Quellen von Trainern, keine eigene Studie.
+
+### Vergleich mit wissenschaftlich beworbenen Apps
+
+- **RP Hypertrophy** passt die Zahl der Sätze pro Woche an. Übernommen: Sätze pro Woche zählen. Weggelassen: automatische Pläne.
+- **Fitbod** erstellt jeden Tag ein neues Workout. Weggelassen, weil feste Workouts vergleichbarer sind.
+- **MacroFactor Workouts** fragt auf Wunsch, wie viele Wiederholungen noch gegangen wären. Weggelassen, weil es mehr Tippen bedeutet.
+
+Studien, die diese Apps direkt vergleichen, fanden sich nicht. Der [Vergleichstext](https://mesostrength.com/blog/best-hypertrophy-training-apps) stammt von einem Mitbewerber. Die Aussagen in diesem Abschnitt beruhen auf Suchauszügen, nicht auf vollständig gelesenen Studien.

@@ -1,23 +1,15 @@
-# Startprompts
+# Prompts für später
 
-Pro Schritt eine neue Sitzung. Text kopieren, einfügen, fertig.
+Text kopieren, in eine neue Sitzung einfügen, fertig.
 
-## Schritt 1: Kleine Version
+## Rückmeldung nach dem Training
 
-> Lies `AUFTRAG.md` ganz. Baue nur Schritt 1 aus Abschnitt 8. Lege das Datenformat gleich so an, dass alle sechs Trainingsarten hineinpassen. Teste wie beschrieben, sieh dir die Screenshots an und behebe Fehler. Wenn alles grün ist, pushe nach `main`. Berichte nach Abschnitt 10.
+> Lies `AUFTRAG.md` und die README. Ich habe mit der App trainiert. Das hat gestört: … Das war gut: … Finde die Ursachen, behebe sie und starte alle Tests. Passt etwas in `AUFTRAG.md` nicht mehr, ändere es dort und sag mir, was. Erhöhe die Versionsnummer. Wenn alles grün ist, pushe nach `main`. Berichte nach Abschnitt 10.
 
-## Zwischen den Schritten: Rückmeldung
+## Neue Übung oder neues Workout
 
-> Ich habe mit der App trainiert. Das hat gestört: … Das war gut: … Finde die Ursachen, behebe sie und teste die ganze App. Passt etwas in `AUFTRAG.md` nicht mehr, ändere es dort und sag mir, was. Wenn alles grün ist, pushe nach `main`.
+> Lies `AUFTRAG.md`. Ergänze: … Prüfe die Technik gegen verlässliche Quellen, zeichne Start und Ende und halte die Reihenfolge-Regeln ein. Starte alle Tests, erhöhe die Versionsnummer und pushe nach `main`, wenn alles grün ist.
 
-## Schritt 2: Alle Arten
+## Ton oder Bildschirm macht Ärger
 
-> Lies `AUFTRAG.md` und die README. Starte zuerst die vorhandenen Tests. Baue dann nur Schritt 2. Die Sicherung aus Schritt 1 muss weiter laden. Wenn alles grün ist, pushe nach `main`. Berichte nach Abschnitt 10.
-
-## Schritt 3: Baukasten
-
-> Lies `AUFTRAG.md` und die README. Starte zuerst die vorhandenen Tests. Baue dann nur Schritt 3. Prüfe besonders: Tausch mitten im Workout, gemischte Stangenhöhen, Hinweise beim Rundenwechsel. Wenn alles grün ist, pushe nach `main`. Berichte nach Abschnitt 10.
-
-## Schritt 4: Fortschritt und Technik
-
-> Lies `AUFTRAG.md` und die README. Starte zuerst die vorhandenen Tests. Baue dann nur Schritt 4. Belege jeden Technikhinweis mit einer Quelle oder markiere ihn als ungeprüft. Gehe zum Schluss Abschnitt 9 Punkt für Punkt durch und zeige mir zu jedem den Nachweis. Wenn alles grün ist, pushe nach `main`. Berichte nach Abschnitt 10.
+> Auf meinem iPhone (iOS …) passiert Folgendes: … Lies Abschnitt 6 in `AUFTRAG.md`, finde die Ursache und behebe sie. Sag mir ehrlich, was du ohne echtes iPhone nicht prüfen konntest.

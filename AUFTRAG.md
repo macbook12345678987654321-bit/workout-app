@@ -1,4 +1,4 @@
-# Auftrag: Workout-App „Wechselsatz“ (Fassung 2)
+# Auftrag: Workout-App „Wechselsatz“ (Fassung 3)
 
 Baue mir eine Workout-App für zuhause, nur für mich privat.
 
@@ -15,17 +15,18 @@ Baue mir eine Workout-App für zuhause, nur für mich privat.
 5. Aussehen
 6. Zusatzfunktionen
 
-**So liest du diesen Auftrag:** Abschnitt 8 sagt, welcher Schritt dran ist. Baue nur diesen Schritt. Die übrigen Abschnitte sind das Zielbild. Bereite nichts vor, was erst später kommt. Ausnahme: Das Datenformat muss von Anfang an für alles reichen.
+**Stand:** Version 1.0.0 ist komplett gebaut. Dieser Auftrag beschreibt, wie die App sich verhalten soll. Neue Wünsche zuerst hier eintragen, dann bauen.
 
 ---
 
 ## 1. Was die App können soll
 
-### Sechs Trainingsarten
+### Sieben Trainingsarten
 
 | Art | Ablauf | Weiter geht es | Was wird eingetragen? |
 |---|---|---|---|
 | **Max-Runde** (Hauptfunktion) | Pro Übung ein Max-Satz, dann Wechsel | Knopf „Fertig“ | Wert pro Satz, während des Wechsels |
+| **Sätze im Wechsel** | Feste Wiederholungen, etwa 2 vor dem Maximum aufhören, dann Wechsel. Kein Warten zwischen den Sätzen | Knopf „Fertig“ | Wert pro Satz, während des Wechsels |
 | **EMOM** | Jede Minute startet die nächste Übung | Automatisch | Vorgabe gilt als geschafft. Ein Tipp auf „Weniger geschafft“ ändert den Wert |
 | **Zirkel** | Feste Arbeits- und Wechselzeit | Automatisch | Wert pro Satz, während des Wechsels |
 | **AMRAP** | So viele Runden wie möglich in fester Zeit | Knopf „Runde fertig“ | Volle Runden, am Ende die Wiederholungen der angefangenen Runde |
@@ -56,6 +57,9 @@ Baue mir eine Workout-App für zuhause, nur für mich privat.
 
 ### Weitere Funktionen
 
+- **Mein Standard:** Steht immer oben auf dem Start. 5 min Aufwärmen, dann 2 Runden: Klimmzüge → Liegestütze → Ausfallschritt nach hinten → Rudern → Dips am Stuhl → Wandsitz. Zum Abschluss einmal Hollow Hold, Pike-Liegestütze und Seitstütz. Jede Übung ist tauschbar, zum Beispiel Wandsitz gegen Poliquin-Step-ups.
+- **Knie schonen:** Schalter, am Anfang an. Kniebeugen gehen dann nur bis zum Stuhl. Eigene Workouts und „Mein Standard“ bleiben unverändert.
+- **Harte Sätze pro Woche:** Pro Bewegungsmuster, Richtwert 10. EMOM und AMRAP zählen nicht mit.
 - **Schnellstart:** Zeit (10, 20 oder 30 min) und Gerät (Stange, Kettlebell, beides) wählen, passende Workouts sehen. Das zuletzt gemachte Workout startet mit einem Tipp.
 - **Eigene Workouts:** Vorlage kopieren, Übungen tauschen, Reihenfolge, Runden und Zeiten ändern.
 - **Übung tauschen:** Auch während des Workouts. Nur gegen Übungen mit gleichem Bewegungsmuster **und passender Stangenhöhe**. Danach fragen: „Nur heute“ oder „Immer“.
@@ -71,16 +75,16 @@ Anmeldung, Server, Strava-Anbindung, Kalorien, Videos, soziale Funktionen, KI-Tr
 
 ## 2. Die Geräte
 
-Zwei Höhen: ca. 91 cm und ca. 137 cm (Händlerangabe, nicht beim Hersteller geprüft). Die Höhen liegen als Daten vor, nicht im Code.
+Zwei Höhen: 92 cm und 138 cm. Der Umbau ist mühsam. **Die Stange bleibt deshalb normalerweise immer auf 138 cm.** Ein Schalter „Stange bleibt auf hoch“ (am Anfang an) ersetzt Rudern unter der Stange in fertigen Workouts durch Rudern an der hohen Stange. Das ist weniger steil und geht ohne Umbau.
 
-- **Hohe Stellung:** Klimmzüge, Chin-ups, Knieheben. Die Beine sind dabei angewinkelt.
-- **Niedrige Stellung:** Rudern unter der Stange.
+- **Hohe Stellung:** Klimmzüge, Chin-ups, Knieheben, Beinheben, Rudern an der hohen Stange. Beim Hängen sind die Beine angewinkelt.
+- **Niedrige Stellung:** Rudern unter der Stange, Front Lever gehockt.
 
 **Regeln:**
 
 - **Pro Workout nur eine Höhe.** Der Baukasten warnt bei gemischten Höhen.
 - Vor dem Start: „Stange auf hoch stellen“ oder „Stange auf niedrig stellen“.
-- Keine Dips, keine Muscle-ups, keine schwungvollen Klimmzüge an dieser Stange. Das ist meine Entscheidung.
+- Keine Dips, keine Muscle-ups, keine schwungvollen Klimmzüge an dieser Stange. Das ist meine Entscheidung. Dips gehen am festen Stuhl, nicht tiefer als bis die Schultern auf Ellbogenhöhe sind.
 - Vor jedem Workout mit Stange: „Steht sie fest? Sind alle Bolzen eingerastet?“
 - Bei Swings: genug Abstand zur Stange und nach vorne.
 - Die Hinweise stehen zusammen auf **einem** Bildschirm mit **einem** Knopf, nicht als Kette von Fenstern.
@@ -109,11 +113,13 @@ Zwei Höhen: ca. 91 cm und ca. 137 cm (Händlerangabe, nicht beim Hersteller gep
 | Seitstütz | Rumpf | keins | Sekunden je Seite | nein |
 | Knieheben im Hang | Rumpf | Stange hoch | Wdh. | ja |
 
+Dazu kommen: Rudern an der hohen Stange, Pike-Liegestütze, Dips am Stuhl, Kniebeugen und Goblet Squat zum Stuhl, Poliquin-Step-ups, Wandsitz, Kreuzheben im Schrittstand, einbeinige Glute Bridge, Superman, Unterarmstütz, langsame Bergsteiger, Beinheben, Front Lever gehockt. Alle Angaben stehen in `js/daten/uebungen.js`.
+
 Keine Sprünge. Das ist leiser in der Wohnung.
 
 Ausfallschritte mit und ohne Kettlebell haben getrennte Bestwerte.
 
-Pro Übung (Schritt 4): Ablauf in höchstens 3 Sätzen, ein häufiger Fehler, eine leichtere und eine schwerere Variante, eine einfache selbst gezeichnete SVG-Grafik mit Start und Ende. Die Technikhilfe ist zuschaltbar und am Anfang aus.
+Pro Übung: Ablauf in höchstens 3 Sätzen, ein häufiger Fehler, eine leichtere und eine schwerere Variante, eine einfache selbst gezeichnete SVG-Grafik mit Start und Ende. Die Technikhilfe ist am Anfang an und abschaltbar.
 
 **Reihenfolge-Regeln (auch für den Baukasten):**
 
@@ -127,6 +133,8 @@ Pro Übung (Schritt 4): Ablauf in höchstens 3 Sätzen, ein häufiger Fehler, ei
 ---
 
 ## 4. Fertige Workouts
+
+Es gibt 42: die 12 Klassiker unten, 15 Ganzkörper-Workouts (10, 20, 30 min), 10 ohne Kettlebell und 5 nur mit Kettlebell. Alle setzen auf Übungen für viele Muskeln zugleich. Die Liste steht in `js/daten/workouts.js`.
 
 Dauer der Max-Runden schätzen: 45 s pro Satz, doppelt bei einseitigen Übungen, plus Wechselzeit. Nach dem letzten Satz kommt kein Wechsel mehr. **Dauern immer berechnen, nie eintragen.** Ab der dritten Einheit eines Workouts nimmt die App meine echten Zeiten.
 
@@ -162,7 +170,7 @@ Im Zirkel darf ich früher aufhören. Der Rest der Arbeitszeit ist dann Pause.
 ### Woher die Prozentwerte kommen
 
 - Beim ersten Start fragt die App nach den maximalen Klimmzügen und Liegestützen. „Weiß ich nicht“ ist erlaubt. Dann gelten 3 Klimmzüge und 10 Liegestütze als vorsichtiger Startwert.
-- Prozent vom besten bestätigten Satz der letzten 6 Wochen. Abrunden, mindestens 1.
+- Prozent vom besten bestätigten Max-Satz der letzten 6 Wochen. Werte aus EMOM, AMRAP und Leiter zählen dafür nicht, sonst würden die Vorgaben immer kleiner. Abrunden, mindestens 1.
 - Ohne Wert in dieser Zeit gilt der **letzte bekannte** Bestwert, egal wie alt. Die App zeigt dann: „Wert ist älter als 6 Wochen“. Nur wenn es gar keinen gibt, gilt die Angabe vom ersten Start.
 - **0 Klimmzüge:** Die App ersetzt Klimmzüge in Vorgaben durch 3 Negative Klimmzüge und sagt das.
 - Getauschte Übung ohne eigenen Wert: einmal nach dem Maximum fragen.
@@ -171,7 +179,7 @@ Im Zirkel darf ich früher aufhören. Der Rest der Arbeitszeit ist dann Pause.
 
 ### Hinweise
 
-- **Aufwärmen:** Vor jedem Workout 3 min anbieten, überspringbar: Armkreisen, Hüftbeugen ohne Gewicht, Kniebeugen, leichte Liegestütze, Schulterblätter ziehen.
+- **Aufwärmen:** Vor jedem Workout 5 min anbieten (einstellbar), überspringbar: Armkreisen, Hüftbeugen ohne Gewicht, Kniebeugen, leichte Liegestütze, Schulterblätter ziehen.
 - **Bei Max-Sätzen:** „Hör auf, wenn du die nächste Wiederholung nicht mehr sauber schaffst.“
 - **Erholung:** Lag der letzte Max-Satz im gleichen Muster weniger als 48 Stunden zurück, zeigt der Start einen kurzen Hinweis. Kein Verbot.
 
@@ -219,7 +227,7 @@ Im Zirkel darf ich früher aufhören. Der Rest der Arbeitszeit ist dann Pause.
 ### Aufbau
 
 - Übungen und Workouts sind reine Daten in eigenen Dateien. Jede Übung und jedes Workout hat eine feste Kennung, die sich nie ändert.
-- Ein Timer-Kern für alle sechs Arten, ohne Bezug zur Oberfläche. Er bekommt die Uhr von außen, damit er mit künstlicher Zeit testbar ist.
+- Ein Timer-Kern für alle sieben Arten, ohne Bezug zur Oberfläche. Er bekommt die Uhr von außen, damit er mit künstlicher Zeit testbar ist.
 - Speicher: `einstellungen`, `eigeneWorkouts`, `einheiten`, `saetze`, `laufendesWorkout`.
 - Jeder Satz speichert: Übung, Wert, Einheit, Seite, Runde, Zeitpunkt, Dauer, Zusatzgewicht, Vorgabe und Zustand (bestätigt, offen, übersprungen).
 - Jede Einheit speichert eine Kopie des Workouts, wie es an dem Tag war. Spätere Änderungen verfälschen den Verlauf nicht.
@@ -231,7 +239,7 @@ Im Zirkel darf ich früher aufhören. Der Rest der Arbeitszeit ist dann Pause.
 - Deutsch, einfache und kurze Texte.
 - Touch-Flächen mindestens 48 px, im Workout mindestens 64 px. Safe Areas, Dark Mode, auch auf 320 px Breite.
 - Farben nie allein verwenden, immer mit Wort oder Zeichen. Kontrast mindestens 4,5:1.
-- Hilfen sind zuschaltbar und am Anfang aus. Sicherheitshinweise sind immer an.
+- Sicherheitshinweise sind immer an.
 - Vier Bereiche: **Start**, **Workouts**, **Verlauf**, **Mehr**. Während des Workouts ist die Leiste weg.
 - Vom Öffnen der App bis zum ersten Satz des letzten Workouts: höchstens 3 Tipper (Aufwärmen übersprungen).
 
@@ -241,14 +249,9 @@ Im Zirkel darf ich früher aufhören. Der Rest der Arbeitszeit ist dann Pause.
 
 `RECHERCHE.md` enthält Marktvergleich und Quellen. Recherchiere nur nach, was du für Entscheidungen brauchst.
 
-**Ein Schritt pro Sitzung. Jeder Schritt läuft komplett, bevor der nächste beginnt:**
+Die App ist auf einmal gebaut worden. Jetzt trainiere ich zweimal damit. Meine Rückmeldung geht vor jedem Plan. Bei Änderungen: zuerst alle Tests starten, dann ändern, dann alle Tests wieder starten.
 
-1. **Kleine Version:** Max-Runde und EMOM, Workouts 1, 2 und 4, erste Fragen, Eintragen, Fortsetzen nach Absturz, Verlauf, Ton, Wake Lock, Offline, Sicherung, Update-Meldung.
-2. **Alle Arten:** Zirkel, AMRAP, Leiter, Tabata, alle 12 Workouts, Schnellstart, Aufwärmen.
-3. **Baukasten:** eigene Workouts, Übungen tauschen, Reihenfolge-Hinweise.
-4. **Fortschritt und Technik:** Verlaufskurven, Rekorde, „+1“-Vorschläge, Erholungshinweis, Ansage, Technikhilfen mit Grafiken.
-
-Nach Schritt 1 trainiere ich erst zweimal damit. Meine Rückmeldung geht vor dem Plan.
+Bei jeder Veröffentlichung die Versionsnummer in `js/version.js` und `sw.js` erhöhen. Sonst bekommt das iPhone die neue Fassung nicht.
 
 Frag mich nur, wenn du etwas wirklich nicht selbst entscheiden kannst. Sonst nimm die beste Lösung und sag mir, welche.
 
@@ -257,7 +260,7 @@ Frag mich nur, wenn du etwas wirklich nicht selbst entscheiden kannst. Sonst nim
 - **Kern:** Jede Trainingsart einmal komplett mit künstlicher Zeit. Prozentwerte (auch für 0, 1, 3 und 10), Reihenfolge-Regeln, Import alter Formate.
 - **Browser (Playwright):** alle Seiten und Knöpfe, hell und dunkel, 320 px und iPhone-Format, Touch, mitten im Workout schließen und fortsetzen, offline starten, Sicherung und Import, Update von alter auf neue Version ohne Datenverlust. Wenn WebKit verfügbar ist, dort zusätzlich testen.
 
-Lege aus Schritt 1 eine Sicherung mit erfundenen Daten als Testdatei ab. Sie muss in jedem späteren Schritt laden.
+`tests/daten/sicherung-format1.json` enthält erfundene Daten. Diese Datei nie ändern. Sie muss in jeder späteren Version laden.
 
 Schau dir Screenshots selbst an und behebe, was unschön oder unlesbar ist. Meldet ein Test einen Fehler, finde die Ursache. Schalte keinen Test ab.
 
@@ -269,18 +272,13 @@ Pflege eine README: was die App kann, wie sie aufgebaut ist, woher die Inhalte k
 
 ## 9. Fertig ist es, wenn
 
-**Nach Schritt 1:**
-
 - ich „Klassik“ starten und ohne Umwege durchziehen kann,
 - jeder Satz im Verlauf steht, auch nach einem Absturz mittendrin,
 - ein unbestätigter Vorschlag nirgends als Leistung zählt,
 - der EMOM nach 12 Minuten im Test höchstens 0,2 s abweicht, auch nach einer Unterbrechung,
-- alles im Flugmodus läuft.
-
-**Am Ende zusätzlich:**
-
-- alle 12 Workouts laufen durch,
-- eine Sicherung aus Schritt 1 lädt auch in Schritt 4.
+- alles im Flugmodus läuft,
+- alle Workouts laufen durch,
+- eine alte Sicherung lädt.
 
 ## 10. Dein Bericht an mich
 

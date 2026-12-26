@@ -1,0 +1,11 @@
+{
+  "name": "wechselsatz",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:kern && npm run test:browser",
+    "test:kern": "node --test tests/kern.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "start": "node tests/server.mjs"
+  }
+}
